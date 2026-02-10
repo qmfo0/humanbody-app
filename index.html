@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>جسمك حياتك - تطبيق توعوي</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121b2e; --muted:#9fb0d0; --text:#e9efff; --accent:#6aa7ff; --good:#35d07f; --warn:#ffcc66;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:var(--font); background:linear-gradient(180deg,#070c16, var(--bg)); color:var(--text);}
+    header{
+      position:sticky; top:0; z-index:10;
+      background:rgba(7,12,22,.85); backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:16px;}
+    .topbar{display:flex; gap:10px; align-items:center; justify-content:space-between;}
+    .brand{display:flex; flex-direction:column; gap:2px;}
+    .brand h1{margin:0; font-size:18px; letter-spacing:.2px}
+    .brand p{margin:0; font-size:12px; color:var(--muted)}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:rgba(106,167,255,.12); border:1px solid rgba(106,167,255,.28); color:var(--text); font-size:12px;}
+    .main{padding:18px 16px 34px}
+    .grid{display:grid; grid-template-columns:repeat(12, 1fr); gap:14px;}
+    .card{
+      grid-column:span 12;
+      background:rgba(18,27,46,.9);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    @media(min-width:720px){
+      .card.half{grid-column:span 6;}
+      .card.third{grid-column:span 4;}
+    }
+    .title{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .title h2{margin:0; font-size:16px}
+    .title small{color:var(--muted)}
+    .btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+    button, .btn{
+      cursor:pointer; border:0; border-radius:12px;
+      padding:10px 12px; font-weight:600; font-size:14px;
+      background:rgba(255,255,255,.08); color:var(--text);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    button.primary{background:rgba(106,167,255,.18); border-color:rgba(106,167,255,.35)}
+    button.good{background:rgba(53,208,127,.14); border-color:rgba(53,208,127,.30)}
+    button.warn{background:rgba(255,204,102,.12); border-color:rgba(255,204,102,.28)}
+    button:active{transform:translateY(1px)}
+    .muted{color:var(--muted); line-height:1.8}
+    ul{margin:10px 0 0 0; padding-right:18px; line-height:1.9}
+    .nav{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-start;
+      margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,.08);
+    }
+    .progress{
+      height:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+      border-radius:999px; overflow:hidden;
+    }
+    .bar{height:100%; width:0%; background:linear-gradient(90deg, rgba(106,167,255,.95), rgba(53,208,127,.95));}
+    .kpis{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .kpi{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); padding:10px 12px; border-radius:14px; min-width:160px}
+    .kpi b{display:block; font-size:14px}
+    .kpi span{color:var(--muted); font-size:12px}
+    .quizQ{margin-top:12px; padding:12px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08)}
+    .choices{display:grid; gap:8px; margin-top:10px}
+    .choice{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); cursor:pointer}
+    .choice input{accent-color: var(--accent); transform:scale(1.1)}
+    .result{margin-top:10px; font-weight:700}
+    .ok{color:var(--good)}
+    .no{color:#ff6b6b}
+    .badge{font-size:12px; color:var(--muted)}
+    .footer{margin-top:14px; color:var(--muted); font-size:12px}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+    .chip{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:12px; color:var(--muted)}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>جسمك حياتك</h1>
+        <p>تطبيق توعوي مختصر — أجهزة جسم الإنسان (ثاني ثانوي | الترم الثاني)</p>
+      </div>
+      <div class="pill">
+        <span id="where">الرئيسية</span>
+        <span class="badge" id="step"></span>
+      </div>
+    </div>
+    <div style="margin-top:12px" class="progress">
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="done">0</b><span>أقسام تمت</span></div>
+      <div class="kpi"><b id="score">0</b><span>نقاط الاختبارات</span></div>
+      <div class="kpi"><b id="streak">0</b><span>تقدّم محفوظ</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="wrap">
+    <div id="view" class="grid"></div>
+
+    <div class="footer">
+      ملاحظة: هذا نموذج “تطبيق ويب” تعليمي. تقدر تحوله لرابط عبر GitHub Pages/Netlify.
+    </div>
+  </div>
+</main>
+
+<script>
+  const APP_KEY = "humanbody_edu_v1";
+
+  const sections = [
+    {
+      id:"digest",
+      name:"الجهاز الهضمي",
+      chips:["هضم","امتصاص","طاقة"],
+      summary:[
+        "وظيفته: تكسير الغذاء إلى مواد بسيطة وامتصاصها ثم التخلص من الفضلات.",
+        "المسار: فم → بلعوم → مريء → معدة → أمعاء دقيقة → أمعاء غليظة → مستقيم/شرج.",
+        "الهضم الميكانيكي: مضغ وتقليب الطعام. الهضم الكيميائي: إنزيمات تكسر الجزيئات.",
+        "الامتصاص الأساسي يتم في الأمعاء الدقيقة (الزغابات). امتصاص الماء أكثره في الغليظة."
+      ],
+      tips:[
+        "اشرب ماء كفاية.",
+        "خفف الوجبات السريعة والسكريات.",
+        "امشِ 20–30 دقيقة يوميًا لتحسين الهضم."
+      ],
+      quiz:[
+        {q:"أين يحدث معظم امتصاص الغذاء؟", a:1, c:["المعدة","الأمعاء الدقيقة","الأمعاء الغليظة","المريء"]},
+        {q:"الهضم الكيميائي يعني:", a:2, c:["مضغ الطعام","تحريك الطعام","تكسير الغذاء بالإنزيمات","امتصاص الماء"]},
+      ]
+    },
+    {
+      id:"resp",
+      name:"الجهاز التنفسي",
+      chips:["أكسجين","حويصلات","شهيق"],
+      summary:[
+        "وظيفته: إدخال الأكسجين وإخراج ثاني أكسيد الكربون.",
+        "المسار: أنف/فم → بلعوم → حنجرة → قصبة هوائية → شعب → حويصلات هوائية.",
+        "تبادل الغازات يتم في الحويصلات: O2 للدم وCO2 للخارج.",
+        "الرياضة ترفع كفاءة التنفس وتزيد قدرة الجسم على استخدام الأكسجين."
+      ],
+      tips:[
+        "ابتعد عن التدخين والشيشة (تخرب الحويصلات).",
+        "تهوية الغرفة تقلل التهيّج.",
+        "لو عندك ربو: التزم بخطة الطبيب وتجنب المحفزات."
+      ],
+      quiz:[
+        {q:"أين يتم تبادل الغازات بشكل أساسي؟", a:3, c:["الحنجرة","القصبة","الشعب الهوائية","الحويصلات الهوائية"]},
+        {q:"الزفير يعني:", a:2, c:["دخول الهواء للرئتين","خروج الهواء من الرئتين","امتصاص الأكسجين","زيادة النبض"]},
+      ]
+    },
+    {
+      id:"circul",
+      name:"الجهاز الدوري",
+      chips:["قلب","دم","أوعية"],
+      summary:[
+        "وظيفته: نقل الأكسجين والمواد الغذائية والهرمونات والتخلص من الفضلات.",
+        "القلب يضخ الدم عبر الأوعية: شرايين (من القلب) وأوردة (إلى القلب) وشعيرات (تبادل).",
+        "الدورة الصغرى: قلب → رئتين → قلب. الدورة الكبرى: قلب → جسم → قلب.",
+        "الدم: بلازما + كريات حمراء (O2) + كريات بيضاء (مناعة) + صفائح (تجلط)."
+      ],
+      tips:[
+        "قلل الملح عشان الضغط.",
+        "حافظ على وزن صحي ونشاط يومي.",
+        "افحص الضغط إذا فيه تاريخ عائلي."
+      ],
+      quiz:[
+        {q:"الأوعية التي تنقل الدم من القلب هي:", a:1, c:["الشرايين","الأوردة","الشعيرات","الصمامات"]},
+        {q:"وظيفة الصفائح الدموية:", a:4, c:["نقل الأكسجين","مناعة","نقل هرمونات","تجلط الدم"]},
+      ]
+    },
+    {
+      id:"urinary",
+      name:"الجهاز البولي",
+      chips:["كلى","نفرون","اتزان"],
+      summary:[
+        "وظيفته: تنقية الدم من الفضلات وتنظيم الماء والأملاح.",
+        "الأعضاء: كليتان → حالبان → مثانة → إحليل.",
+        "الوحدة الوظيفية: النفرون (ترشيح ثم إعادة امتصاص ثم إخراج).",
+        "شرب الماء يقلل تركيز الأملاح ويساعد الكلى."
+      ],
+      tips:[
+        "اشرب ماء على مدار اليوم.",
+        "لا تكثر مسكنات بدون حاجة.",
+        "راجع طبيب إذا فيه ألم شديد بالجنب أو دم بالبول."
+      ],
+      quiz:[
+        {q:"الوحدة الوظيفية في الكلية هي:", a:2, c:["الحالب","النفرون","المثانة","الإحليل"]},
+        {q:"أحد أدوار الكلى:", a:1, c:["تنظيم الأملاح والماء","هضم الطعام","إنتاج الصوت","تبادل الغازات"]},
+      ]
+    },
+    {
+      id:"nervous",
+      name:"الجهاز العصبي",
+      chips:["دماغ","أعصاب","منعكس"],
+      summary:[
+        "وظيفته: استقبال المعلومات، معالجتها، وإصدار استجابة.",
+        "يتكوّن من: جهاز مركزي (دماغ + حبل شوكي) وطرفي (أعصاب).",
+        "الفعل المنعكس: استجابة سريعة بدون تفكير واعي لحماية الجسم (مثل سحب اليد).",
+        "النوم الكافي يقلل التوتر ويحسن التركيز والاستجابة العصبية."
+      ],
+      tips:[
+        "نم 7–9 ساعات.",
+        "خفف السهر والكافيين آخر اليوم.",
+        "تمارين التنفس تساعد على تهدئة الجهاز العصبي."
+      ],
+      quiz:[
+        {q:"الفعل المنعكس يتميز بأنه:", a:3, c:["بطيء","يحتاج تفكير طويل","سريع لحماية الجسم","يحدث فقط أثناء النوم"]},
+        {q:"الجهاز المركزي يشمل:", a:4, c:["القلب والكلى","الرئتين والعضلات","المعدة والأمعاء","الدماغ والحبل الشوكي"]},
+      ]
+    },
+    {
+      id:"muscular",
+      name:"الجهاز العضلي",
+      chips:["حركة","انقباض","قوة"],
+      summary:[
+        "وظيفته: الحركة، تثبيت الجسم، وإنتاج حرارة.",
+        "أنواع العضلات: هيكلية (إرادية) — ملساء (لا إرادية) — قلبية.",
+        "العضلات تعمل مع العظام عبر الأوتار لتحريك المفاصل.",
+        "التدريب المنتظم يزيد القوة والتحمل ويحسن وضعية الجسم."
+      ],
+      tips:[
+        "لا تتمرن بعنف بدون إحماء.",
+        "البروتين مهم لكن لا تبالغ.",
+        "تمارين مقاومة 2–3 مرات أسبوعيًا كفاية للطالب."
+      ],
+      quiz:[
+        {q:"العضلات الإرادية غالبًا هي:", a:1, c:["الهيكلية","الملساء","القلبية","كلها لا إرادية"]},
+        {q:"ارتباط العضلة بالعظم يكون عبر:", a:2, c:["أربطة","أوتار","شعيرات","غضاريف"]},
+      ]
+    },
+    {
+      id:"skeletal",
+      name:"الجهاز الهيكلي",
+      chips:["عظام","مفاصل","حماية"],
+      summary:[
+        "وظيفته: دعم الجسم وحماية الأعضاء وتسهيل الحركة وتخزين المعادن.",
+        "أنواع المفاصل: ثابتة/قليلة الحركة/حرة الحركة (مثل الركبة والكتف).",
+        "العظام تحتاج كالسيوم وفيتامين D، وأيضًا نشاط بدني للمحافظة على كثافتها.",
+        "الجلوس الخاطئ يسبب آلام ظهر ومشاكل وضعية."
+      ],
+      tips:[
+        "تعرض معتدل للشمس + غذاء غني بالكالسيوم.",
+        "عدّل جلستك وارتفاع الشاشة.",
+        "انتبه من حمل شنطة ثقيلة على كتف واحد."
+      ],
+      quiz:[
+        {q:"أحد أدوار الهيكل العظمي:", a:3, c:["هضم الغذاء","إنتاج الأكسجين","حماية الأعضاء","تنقية الدم"]},
+        {q:"فيتامين مهم للعظام مع الكالسيوم:", a:1, c:["D","C","B12","A"]},
+      ]
+    },
+    {
+      id:"review",
+      name:"مراجعة قبل الاختبار",
+      chips:["ملخص سريع","اختبار شامل","جاهز"],
+      summary:[
+        "مراجعة سريعة: الهضمي (امتصاص في الدقيقة) — التنفسي (حويصلات) — الدوري (شرايين/أوردة) — البولي (نفرون) — العصبي (منعكس) — العضلي (هيكلية إرادية) — الهيكلي (حماية ودعم).",
+        "ركز على: الوظيفة + الأعضاء + نقطة مميزة لكل جهاز."
+      ],
+      tips:[
+        "جاوب اختبار شامل تحت.",
+        "لو غلطت: ارجع لقسم الجهاز واقرأ الملخص.",
+      ],
+      quiz:[
+        {q:"الدورة الصغرى تكون بين القلب و:", a:2, c:["الكلى","الرئتين","العضلات","المعدة"]},
+        {q:"أكثر امتصاص الماء يكون في:", a:3, c:["المعدة","الأمعاء الدقيقة","الأمعاء الغليظة","المريء"]},
+        {q:"الوحدة الوظيفية للكلى:", a:4, c:["الحالب","المثانة","الإحليل","النفرون"]},
+      ]
+    }
+  ];
+
+  const state = loadState();
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(APP_KEY);
+      if(!raw) return {done:{}, score:0, visits:0, last:null};
+      return JSON.parse(raw);
+    }catch(e){
+      return {done:{}, score:0, visits:0, last:null};
+    }
+  }
+  function saveState(){
+    localStorage.setItem(APP_KEY, JSON.stringify(state));
+    updateTop();
+  }
+
+  function updateTop(){
+    const doneCount = Object.keys(state.done).length;
+    document.getElementById("done").textContent = doneCount;
+    document.getElementById("score").textContent = state.score;
+    state.visits = (state.visits||0) + 1;
+    document.getElementById("streak").textContent = state.visits;
+    const pct = Math.round((doneCount / sections.length) * 100);
+    document.getElementById("bar").style.width = pct + "%";
+    localStorage.setItem(APP_KEY, JSON.stringify(state));
+  }
+
+  function setWhere(text, idx){
+    document.getElementById("where").textContent = text;
+    document.getElementById("step").textContent = idx != null ? `(${idx+1}/${sections.length})` : "";
+  }
+
+  function el(html){
+    const d = document.createElement("div");
+    d.innerHTML = html.trim();
+    return d.firstChild;
+  }
+
+  function renderHome(){
+    setWhere("الرئيسية", null);
+    const view = document.getElementById("view");
+    view.innerHTML = "";
+
+    const intro = el(`
+      <div class="card">
+        <div class="title">
+          <h2>ابدأ التعلّم</h2>
+          <small>اختار جهاز — اقرأ الملخص — جاوب اختبار</small>
+        </div>
+        <p class="muted">
+          هذا تطبيق ويب تعليمي. كل جهاز فيه ملخص + نصائح + اختبار. نقاطك محفوظة على نفس الجهاز.
+        </p>
+        <div class="btns">
+          <button class="primary" onclick="go(0)">ابدأ من البداية</button>
+          <button class="good" onclick="go(sections.length-1)">مراجعة قبل الاختبار</button>
+          <button class="warn" onclick="resetProgress()">تصفير التقدّم</button>
+        </div>
+      </div>
+    `);
+    view.appendChild(intro);
+
+    sections.forEach((s, i)=>{
+      const done = !!state.done[s.id];
+      const card = el(`
+        <div class="card third">
+          <div class="title">
+            <h2>${s.name}</h2>
+            <small>${done ? "✅ مكتمل" : "⬜ غير مكتمل"}</small>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div>
+              ${(s.chips||[]).map(x=>`<span class="chip">${x}</span>`).join(" ")}
+            </div>
+          </div>
+          <p class="muted" style="margin-top:10px">${s.summary[0]}</p>
+          <div class="btns">
+            <button class="primary" onclick="go(${i})">فتح</button>
+          </div>
+        </div>
+      `);
+      view.appendChild(card);
+    });
+
+    updateTop();
+  }
+
+  function renderSection(idx){
+    const s = sections[idx];
+    setWhere(s.name, idx);
+
+    const view = document.getElementById("view");
+    view.innerHTML = "";
+
+    const card = el(`
+      <div class="card">
+        <div class="title">
+          <h2>${s.name}</h2>
+          <small>${state.done[s.id] ? "✅ مكتمل" : "⬜"}</small>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>${(s.chips||[]).map(x=>`<span class="chip">${x}</span>`).join(" ")}</div>
+          <div class="badge">الملخص + نصائح + اختبار</div>
+        </div>
+
+        <h3 style="margin:14px 0 0 0; font-size:15px">ملخص سريع</h3>
+        <ul>${s.summary.map(x=>`<li>${x}</li>`).join("")}</ul>
+
+        <h3 style="margin:14px 0 0 0; font-size:15px">نصائح توعوية</h3>
+        <ul>${s.tips.map(x=>`<li>${x}</li>`).join("")}</ul>
+
+        ${renderQuizHTML(s, idx)}
+
+        <div class="nav">
+          <button onclick="renderHome()">🏠 الرئيسية</button>
+          <button onclick="prev(${idx})">⬅️ رجوع</button>
+          <button class="primary" onclick="next(${idx})">التالي ➡️</button>
+          <button class="good" onclick="markDone('${s.id}')">تحديد كمكتمل ✅</button>
+        </div>
+      </div>
+    `);
+
+    view.appendChild(card);
+    updateTop();
+  }
+
+  function renderQuizHTML(section, idx){
+    if(!section.quiz || !section.quiz.length) return "";
+    const q = section.quiz.map((item, qi)=>{
+      const name = `${section.id}_${qi}`;
+      const opts = item.c.map((choice, ci)=>{
+        const v = ci+1;
+        return `
+          <label class="choice">
+            <input type="radio" name="${name}" value="${v}">
+            <span>${choice}</span>
+          </label>
+        `;
+      }).join("");
+      return `
+        <div class="quizQ" data-q="${qi}">
+          <div><b>سؤال ${qi+1}:</b> ${item.q}</div>
+          <div class="choices">${opts}</div>
+          <div class="result" id="res_${name}"></div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <h3 style="margin:14px 0 0 0; font-size:15px">اختبار سريع</h3>
+      ${q}
+      <div class="btns">
+        <button class="primary" onclick="checkQuiz('${section.id}')">تصحيح الاختبار</button>
+      </div>
+    `;
+  }
+
+  function checkQuiz(sectionId){
+    const section = sections.find(s=>s.id===sectionId);
+    let gained = 0;
+
+    section.quiz.forEach((item, qi)=>{
+      const name = `${section.id}_${qi}`;
+      const picked = document.querySelector(`input[name="${name}"]:checked`);
+      const res = document.getElementById(`res_${name}`);
+
+      if(!picked){
+        res.textContent = "اختر إجابة أولاً.";
+        res.className = "result no";
+        return;
+      }
+
+      const val = Number(picked.value);
+      if(val === item.a){
+        res.textContent = "صح ✅";
+        res.className = "result ok";
+        gained += 1;
+      }else{
+        res.textContent = "خطأ ❌";
+        res.className = "result no";
+      }
+    });
+
+    // نقاط: كل جواب صحيح = 5
+    const points = gained * 5;
+    state.score += points;
+    saveState();
+
+    alert(`تم التصحيح. إجابات صحيحة: ${gained}/${section.quiz.length} — نقاط +${points}`);
+  }
+
+  function markDone(id){
+    state.done[id] = true;
+    saveState();
+    alert("تم الحفظ كمكتمل ✅");
+  }
+
+  function resetProgress(){
+    if(!confirm("أكيد تبغى تصفير التقدّم؟")) return;
+    localStorage.removeItem(APP_KEY);
+    location.reload();
+  }
+
+  function go(idx){ renderSection(idx); }
+  function next(idx){
+    const n = Math.min(idx+1, sections.length-1);
+    renderSection(n);
+  }
+  function prev(idx){
+    const p = Math.max(idx-1, 0);
+    renderSection(p);
+  }
+
+  // init
+  renderHome();
+</script>
+</body>
+</html>
